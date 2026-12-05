@@ -1,0 +1,93 @@
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: nginx-demo
+  labels:
+    app: nginx-demo
+
+spec:
+  # Nombre de réplicas souhaités
+  replicas: 6
+
+  # Sélecteur permettant d'identifier les Pods
+  selector:
+    matchLabels:
+      app: nginx-demo
+
+  # Stratégie de mise à jour progressive
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+
+  # Modèle utilisé pour créer les Pods
+  template:
+    metadata:
+      labels:
+        app: nginx-demo
+
+    spec:
+      # Ne pas monter automatiquement le jeton du compte de service
+      automountServiceAccountToken: false
+
+      # Configuration de sécurité au niveau du Pod
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        runAsGroup: 101
+        fsGroup: 101
+
+        # Profil seccomp fourni par l'environnement d'exécution
+        seccompProfile:
+          type: RuntimeDefault
+
+      containers:
+        - name: nginx
+
+          # Image utilisée pour l'application
+          image: nginx:1.28
+          imagePullPolicy: IfNotPresent
+
+          # Mesures de sécurité au niveau du conteneur
+          securityContext:
+            allowPrivilegeEscalation: false
+
+            capabilities:
+              # Suppression de toutes les capacités Linux
+              drop:
+                - ALL
+
+              # Réintroduction des capacités nécessaires
+              add:
+                - CHOWN
+                - NET_BIND_SERVICE
+                - SETGID
+                - SETUID
+
+          # Ressources minimales et maximales
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+
+            limits:
+              cpu: 250m
+              memory: 128Mi
+
+          # Répertoires nécessaires au fonctionnement de NGINX
+          volumeMounts:
+            - name: nginx-cache
+              mountPath: /var/cache/nginx
+
+            - name: nginx-run
+              mountPath: /run
+
+      # Volumes temporaires propres à chaque Pod
+      volumes:
+        - name: nginx-cache
+          emptyDir: {}
+
+        - name: nginx-run
+          emptyDir: {}

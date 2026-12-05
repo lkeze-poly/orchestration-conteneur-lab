@@ -1,0 +1,38 @@
+# Fichiers d'environnement et secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+credentials/
+
+# Configurations Kubernetes locales
+.kube/
+kubeconfig
+kubeconfig.*
+*.kubeconfig
+
+# Fichiers temporaires
+*.log
+*.tmp
+*.bak
+*.swp
+*~
+
+# Fichiers système
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Environnements Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Dossiers générés localement
+.cache/
+.tmp/

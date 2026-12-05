@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: Service
+
+metadata:
+  name: nginx-service
+  labels:
+    app: nginx-demo
+
+spec:
+  # Service accessible à l'intérieur du cluster
+  type: ClusterIP
+
+  # Sélection des Pods NGINX
+  selector:
+    app: nginx-demo
+
+  # Port de communication
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 80
